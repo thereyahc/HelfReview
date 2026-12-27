@@ -742,7 +742,10 @@ pub async fn analyze(models: &[Llm], input: Input<'_>) -> Result<Outcome> {
     if batches.len() > max_batches {
         for extra in batches.split_off(max_batches) {
             for path in extra.files {
-                out.skipped.push((path, "the pull request is larger than the review size limit".into()));
+                out.skipped.push((
+                    path,
+                    "the pull request is larger than the review size limit".into(),
+                ));
                 out.incomplete = true;
             }
         }
