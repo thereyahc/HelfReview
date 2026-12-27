@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HelfReview</title>
+<style>
+:root{--bg:#0b0d12;--side:#0f1218;--card:#141821;--card2:#1a1f2b;--line:#242a38;--text:#e7e9ee;--mute:#8b93a7;
+  --accent:#7c6cff;--accent-soft:#7c6cff26;--ok:#35c48d;--warn:#f2b23e;--bad:#ff5d6c;--info:#5b9dff;color-scheme:dark}
+:root[data-theme=light]{--bg:#f6f7f9;--side:#fff;--card:#fff;--card2:#f2f4f7;--line:#e4e7ec;--text:#141821;--mute:#667085;--accent:#5b4bdb;--accent-soft:#5b4bdb14;--ok:#0f8a5f;--warn:#a96a00;--bad:#c8202f;--info:#1d63d8;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--info);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}h2{font-size:15px;margin:0 0 12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px 13px;font-weight:500}
+button:hover{border-color:var(--mute)}button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--bad)}button.small{padding:3px 9px;font-size:12px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 11px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input[type=checkbox]{width:auto;accent-color:var(--accent);margin-right:8px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:12px;color:var(--mute);margin:12px 0 4px}label.check{color:var(--text);font-size:14px;display:flex;align-items:center}
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;padding:0 8px 18px}
+.logo{width:30px;height:30px;display:block}
+.group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding:16px 10px 6px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;color:var(--mute);font-weight:500}
+.nav:hover{background:var(--card2);text-decoration:none;color:var(--text)}
+.nav.on{background:var(--accent-soft);color:var(--accent)}
+.foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line);font-size:12px;color:var(--mute);display:grid;gap:8px}
+main{padding:26px 32px 60px;min-width:0;max-width:1280px;width:100%}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.sub{color:var(--mute);margin-top:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.head select,.head input{width:auto}
+.nowrap{white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;min-width:0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+.grid>.card{margin:0}.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.kpi b{display:block;font-size:28px;letter-spacing:-.02em}.kpi span{color:var(--mute);font-size:12px}
+.table{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600;padding:0 10px 10px}
+td{border-top:1px solid var(--line);padding:11px 10px;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--card2)}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--card2);color:var(--mute)}
+.critical,.bad{color:var(--bad)}.warning,.warn{color:var(--warn)}.suggestion,.info{color:var(--info)}.ok{color:var(--ok)}.mute{color:var(--mute)}
+.tag.critical,.tag.bad{background:#ff5d6c1f}.tag.warning,.tag.warn{background:#f2b23e1f}.tag.suggestion,.tag.info{background:#5b9dff1f}.tag.ok{background:#35c48d1f}
+.small{font-size:12px}.mono,code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;margin:8px 0}
+.add{color:var(--ok)}.del{color:var(--bad)}
+.finding{border-left:3px solid var(--line)}.finding.critical{border-left-color:var(--bad);color:var(--text)}.finding.warning{border-left-color:var(--warn);color:var(--text)}.finding.suggestion{border-left-color:var(--info);color:var(--text)}
+.finding h3{margin:8px 0 4px;font-size:15px}.finding p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.bar{display:grid;grid-template-columns:minmax(120px,240px) 1fr 36px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.track{height:8px;background:var(--card2);border-radius:9px;overflow:hidden}.fill{height:100%;background:var(--accent)}
+.empty{text-align:center;color:var(--mute);padding:36px 12px}
+.note{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+#toast{position:fixed;right:20px;bottom:20px;max-width:440px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 16px;box-shadow:0 8px 30px #0006;white-space:pre-wrap;z-index:5}
+#toast:empty{display:none}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(520px,94vw)}
+dialog::backdrop{background:#0009}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}.auth .card{width:min(380px,100%);padding:28px}
+.print-only{display:none}
+@media (max-width:820px){.shell{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.group{display:none}.foot{margin:0;border:0;display:flex}main{padding:18px 14px}.two{grid-template-columns:1fr}}
+@media print{:root{--bg:#fff;--card:#fff;--card2:#fff;--line:#ccc;--text:#000;--mute:#444;color-scheme:light}aside,.head .acts,.no-print,#toast{display:none!important}.shell{display:block}main{padding:0;max-width:none}.print-only{display:block}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// Two reviewers around one finding.
+const LOGO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#22c7b8"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M27 13 L14 22 V42 L27 51" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 13 L50 22 V42 L37 51" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><rect x="25.5" y="25.5" width="13" height="13" rx="3" transform="rotate(45 32 32)" fill="#fff"/></svg>');
+const logo = () => el("img", {className: "logo", src: LOGO, alt: ""});
+// Text only ever goes in through textContent: findings and titles are untrusted.
+const el = (tag, props = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "ariaLabel") n.setAttribute("aria-label", v);
+    else if (k === "autocomplete") n.setAttribute("autocomplete", v);
+    else n[k] = v;
+  }
+  n.append(...kids.flat(Infinity).filter(k => k !== false && k != null));
+  return n;
+};
+const div = (className, ...kids) => el("div", {className}, ...kids);
+const btn = (textContent, onclick, className = "") => el("button", {type: "button", textContent, onclick, className});
+const link = (url, textContent) => el("a", {textContent, href: /^(https?:\/\/|#)/.test(url) ? url : "#", target: url.startsWith("#") ? "_self" : "_blank", rel: "noopener noreferrer"});
+const tag = (text, kind = "") => el("span", {className: "tag " + kind, textContent: text});
+const when = v => v ? new Date(typeof v === "number" ? v * 1000 : v).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : "";
+const card = (title, ...kids) => div("card", title && el("h2", {textContent: title}), ...kids);
+const empty = text => div("empty", text);
+const table = (heads, rows, none) => rows.length ? div("table", el("table", {},
+  el("thead", {}, el("tr", {}, heads.map(h => el("th", {textContent: h})))), el("tbody", {}, rows))) : empty(none);
+const row = (cells, onclick) => el("tr", onclick ? {className: "click", onclick} : {}, cells.map(c => el("td", {}, c)));
+const page = (title, subtitle, actions, ...body) => [div("head", div("", el("h1", {textContent: title}), div("sub", subtitle)), div("acts", actions || [])), ...body];
+
+let token = sessionStorage.getItem("token") || "", data = null, extra = null;
+const proposing = new Set();
+
+const toast = text => { $("toast").textContent = text; clearTimeout(toast.t); if (text) toast.t = setTimeout(() => $("toast").textContent = "", 8000); };
+
+async function api(path, body, method) {
+  const r = await fetch(path, {method: method || (body ? "POST" : "GET"),
+    headers: {"content-type": "application/json", ...(token ? {authorization: "Bearer " + token} : {})},
+    body: body ? JSON.stringify(body) : undefined});
+  const out = await r.json().catch(() => ({}));
+  if (r.status === 401 && token) { token = ""; sessionStorage.removeItem("token"); data = null; start(); }
+  if (!r.ok) throw new Error(out.error || "Request failed (" + r.status + ")");
+  return out;
+}
+async function act(fn, done) {
+  try { const out = await fn(); toast(out?.errors?.length ? out.errors.join("\n") : done || (out?.status && out.status !== "queued" ? out.status : "")); await load(); }
+  catch (e) { toast(e.message); }
+}
+const can = role => data && (data.me.role === "admin" || (role === "member" && data.me.role === "member"));
+
+/* ---------- dialogs ---------- */
+function dialog(title, fields, submitText, onSubmit) {
+  const d = $("dlg"), error = div("bad small");
+  const submit = el("button", {type: "submit", className: "primary", textContent: submitText});
+  d.replaceChildren(el("form", {onsubmit: async e => { e.preventDefault(); submit.disabled = true; error.textContent = "";
+      try { await onSubmit(); d.close(); await load(); } catch (err) { error.textContent = err.message; } submit.disabled = false; }},
+    el("h2", {textContent: title}), fields, error,
+    el("div", {className: "acts", style: "margin-top:18px;justify-content:flex-end"}, btn("Cancel", () => d.close()), submit)));
+  d.showModal();
+}
+const field = (label, input, hint) => [el("label", {textContent: label}), input, hint && div("mute small", hint)];
+const input = (props = {}) => el("input", {autocomplete: "off", ...props});
+const secret = placeholder => input({type: "password", placeholder, autocomplete: "new-password"});
+const select = (options, value) => { const s = el("select", {}, options.map(([v, t]) => el("option", {value: v, textContent: t}))); if (value !== undefined) s.value = value; return s; };
+const checkbox = (label, checked) => { const c = el("input", {type: "checkbox", checked}); return {input: c, node: el("label", {className: "check"}, c, label)}; };
+
+/* ---------- derived data ---------- */
+const repoOf = id => data.repos.find(r => r.id === id);
+const repoName = id => repoOf(id)?.name || "?";
+const HOSTS = {github: "GitHub", gitlab: "GitLab", bitbucket: "Bitbucket"};
+const prKey = p => `pr-${p.repo_id}-${p.number}`;
+const openFindings = p => (p.outcome?.findings || []).filter(f => !f.suppression);
+const allFindings = () => data.prs.flatMap(p => (p.outcome?.findings || []).map(f => ({p, f})));
+const liveFindings = () => allFindings().filter(x => x.p.state === "open" && !x.f.suppression);
+const RANK = {critical: 3, warning: 2, suggestion: 1};
+function prStatus(p) {
+  if (p.review_status === "queued") return tag("Queued", "info");
+  if (p.review_status === "running") return tag("Reviewing", "info");
+  if (p.review_status === "failed") return tag("Review failed", "bad");
+  if (!p.outcome) return tag(p.draft ? "Draft" : "Not reviewed");
+  const open = openFindings(p);
+  if (!open.length) return p.outcome.incomplete ? tag("Incomplete", "warn") : tag("Passed", "ok");
+  const worst = open.reduce((a, f) => RANK[f.severity] > RANK[a] ? f.severity : a, "suggestion");
+  return tag(`${open.length} finding${open.length > 1 ? "s" : ""}`, worst);
+}
+const VERDICT = {confirmed: "Confirmed", disputed: "Disputed", unverified: "Not verified", rejected: "Rejected by models", scanner: "Secret scanner", restored: "Restored", suppressed: "Was suppressed"};
+
+/* ---------- pages ---------- */
+function bars(title, counts, none) {
+  const list = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10), max = Math.max(1, ...list.map(x => x[1]));
+  return card(title, list.length ? list.map(([name, n]) => div("bar", el("span", {textContent: name}), div("track", el("div", {className: "fill", style: `width:${100 * n / max}%`})), el("b", {textContent: n}))) : empty(none));
+}
+const count = (list, key) => list.reduce((m, x) => (m[key(x)] = (m[key(x)] || 0) + 1, m), {});
+const kpi = (label, value, kind = "") => div("card kpi", el("b", {textContent: value, className: kind}), el("span", {textContent: label}));
+
+function setupNotice() {
+  const steps = [!data.connected.length && ["#integrations", "Connect GitHub, GitLab or Bitbucket"],
+    !data.models.length && ["#models", "Connect at least one AI model"], !data.repos.length && ["#repositories", "Add a repository"]].filter(Boolean);
+  return steps.length > 0 && can("admin") && div("note", el("b", {textContent: "Finish setting up: "}), steps.map(([h, t], i) => [i ? " · " : "", link(h, t)]));
+}
+
+function dashboard() {
+  const live = liveFindings(), t = data.totals;
+  return page("Dashboard", "Security posture of your open pull requests", [can("member") && btn("Sync now", () => act(() => api("/api/sync", {}), "Synchronized"))],
+    setupNotice(),
+    div("grid", kpi("Open pull requests", data.prs.filter(p => p.state === "open").length),
+      kpi("Open critical findings", live.filter(x => x.f.severity === "critical").length, "critical"),
+      kpi("Open findings", live.length), kpi("Active suppressions", data.suppressions.length),
+      kpi("Reviews completed", t.reviews), kpi("Average review time", t.avg_ms ? Math.round(t.avg_ms / 1000) + " s" : "–"),
+      kpi("Tokens used (in / out)", `${compact(t.tokens_in)} / ${compact(t.tokens_out)}`)),
+    div("grid two", bars("Open findings by OWASP category", count(live, x => x.f.owasp), "No open findings."),
+      bars("Open findings by repository", count(live, x => repoName(x.p.repo_id)), "No open findings.")),
+    card("Recent pull requests", prTable(data.prs.slice(0, 8))));
+}
+const compact = n => Intl.NumberFormat("en", {notation: "compact"}).format(n);
+
+const prTable = prs => table(["Pull request", "Repository", "Author", "Updated", "State", "Review"], prs.map(p => row([
+  div("", el("b", {textContent: `#${p.number} ${p.title}`}), div("mute small mono", p.branch)),
+  repoName(p.repo_id), p.author, el("span", {className: "mute", textContent: when(p.updated_at)}),
+  tag(p.state, p.state === "open" ? "ok" : ""), prStatus(p)], () => location.hash = prKey(p))), "No pull requests yet. Add a repository and open one.");
+
+let prFilter = {state: "open", repo: ""};
+function pulls() {
+  const state = select([["open", "Open"], ["", "All states"], ["merged", "Merged"], ["closed", "Closed"]], prFilter.state);
+  const repo = select([["", "All repositories"], ...data.repos.map(r => [String(r.id), r.name])], prFilter.repo);
+  state.onchange = repo.onchange = () => { prFilter = {state: state.value, repo: repo.value}; render(); };
+  const list = data.prs.filter(p => (!prFilter.state || p.state === prFilter.state) && (!prFilter.repo || String(p.repo_id) === prFilter.repo));
+  return page("Pull requests", "Every pull request across your repositories", [state, repo], card("", prTable(list)));
+}
+
+function decide(p, f, action) {
+  const titles = {comment: "Comment on finding", suppress: "Suppress finding", reopen: "Remove suppression", restore: "Restore finding"};
+  const note = el("textarea", {placeholder: "Written on the pull request", required: action === "comment" || action === "suppress"});
+  const reason = select([["false_positive", "False positive"], ["accepted_risk", "Accepted risk"]]);
+  const scope = select([["code", "This code (follows it when lines move)"], ["file", "All findings of this category in this file"]]);
+  const days = select([["0", "Forever"], ["30", "30 days"], ["90", "90 days"], ["365", "1 year"]]);
+  dialog(titles[action], [el("div", {className: "mute", textContent: `${f.title} · ${f.path}:${f.line}`}),
+    action === "suppress" && [field("Reason", reason), field("What to suppress", scope), field("Duration", days)],
+    field(action === "comment" ? "Comment" : "Explanation", note)], titles[action],
+    () => api("/api/findings/action", {job_id: p.job_id, fingerprint: f.fingerprint, action, note: note.value,
+      reason: action === "suppress" ? reason.value : "", scope: scope.value, days: Number(days.value)}));
+}
+
+function fixBox(p, f) {
+  const x = f.fix, current = p.state === "open" && can("member"), key = p.job_id + f.fingerprint;
+  const propose = () => { proposing.add(key); render(); api("/api/fix/propose", {job_id: p.job_id, fingerprint: f.fingerprint})
+    .catch(e => toast(e.message)).finally(async () => { proposing.delete(key); await load(); }); };
+  if (proposing.has(key)) return div("mute", "The models are writing and reviewing a fix. This can take a few minutes…");
+  if (!x) return current && div("acts", btn("Suggest fix", propose, "small"));
+  return div("note", el("b", {textContent: x.approved ? "Proposed fix (approved in review)" : "Proposed fix (NOT approved)"}),
+    div("mute small", `${x.explanation} — written by ${x.author}; ${x.votes.map(v => `${v.model}: ${v.approve ? "approve" : "reject"}`).join(", ")}`),
+    el("pre", {}, x.diff.split("\n").map(l => el("div", {textContent: l || " ", className: /^(\+\+\+|---) /.test(l) ? "" : l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : ""}))),
+    div("acts", x.pr_url ? link(x.pr_url, "Open the fix pull request") : [current && x.approved && !x.stale && btn("Create fix PR", e => { e.target.disabled = true; act(() => api("/api/fix/create", {fix_id: x.id}), "Fix pull request created"); }, "primary small"),
+      current && btn("Suggest another", propose, "small")], x.stale && el("span", {className: "warn small", textContent: "Written for an older commit."})));
+}
+
+function findingCard(p, f, rejected) {
+  const s = f.suppression;
+  return div("card finding " + f.severity,
+    div("acts", tag(f.severity, f.severity), link(f.reference, f.owasp), f.cwe && tag(f.cwe), tag(VERDICT[f.verdict] || f.verdict, f.verdict === "confirmed" ? "ok" : ""),
+      s && tag(s.reason === "false_positive" ? "Suppressed: false positive" : "Suppressed: accepted risk", "warn"), !f.introduced && tag("Existing code")),
+    el("h3", {textContent: f.title}), div("mono mute", `${f.path}:${f.line} · ID ${f.fingerprint.slice(0, 8)}`),
+    f.snippet && el("pre", {textContent: f.snippet}), el("p", {textContent: f.description}),
+    f.remediation && el("p", {}, el("b", {textContent: "Remediation: "}), f.remediation),
+    div("mute small", `Found by ${f.found_by.join(", ")}`),
+    f.votes.length > 0 && el("details", {}, el("summary", {className: "small mute", textContent: "Model votes"}),
+      f.votes.map(v => div("small", el("b", {className: v.real ? "bad" : "ok", textContent: `${v.model}: ${v.real ? "real" : "false positive"}`}), ` — ${v.reason}`))),
+    (f.events || []).map(e => div("small mute", `${e.actor} · ${e.action}${e.note ? `: ${e.note}` : ""} · ${when(e.at)}`)),
+    !rejected && fixBox(p, f),
+    can("member") && el("div", {className: "acts", style: "margin-top:10px"},
+      rejected ? btn("Restore as real", () => decide(p, f, "restore"), "small") : [btn("Comment", () => decide(p, f, "comment"), "small"),
+        s ? btn("Remove suppression", () => decide(p, f, "reopen"), "small") : btn("Suppress", () => decide(p, f, "suppress"), "small")]));
+}
+
+function prDetail(key) {
+  const p = data.prs.find(x => prKey(x) === key);
+  if (!p) return page("Pull request", "Not found", [], empty("This pull request is not in the list."));
+  const o = p.outcome, repo = repoOf(p.repo_id);
+  const findings = [...(o?.findings || [])].sort((a, b) => !!a.suppression - !!b.suppression || RANK[b.severity] - RANK[a.severity]);
+  return page(`#${p.number} ${p.title}`, `${HOSTS[repo.host]} · ${repo.name} · ${p.author} · ${p.branch} · ${p.sha.slice(0, 8)}`,
+    [link(p.url, "Open on " + HOSTS[repo.host]), prStatus(p), can("member") && p.state === "open" && btn("Review from scratch", () => act(() => api("/api/review", {repo_id: p.repo_id, number: p.number}), "Review queued"), "primary")],
+    p.error && div("note bad", p.error),
+    o && card("Summary", el("div", {textContent: o.summary || "No summary."}),
+      el("div", {className: "mute small", style: "margin-top:10px", textContent: `${o.reviewed_files} file(s) reviewed${o.reused_files ? `, ${o.reused_files} unchanged since the last review` : ""} · ${o.models.map(m => m.model + (m.failures && !m.answers ? " (failed: " + m.error + ")" : "")).join(", ")}`}),
+      o.context_files.length > 0 && div("mute small", "Related code read: " + o.context_files.slice(0, 12).join(", ")),
+      o.skipped.map(([path, why]) => div("warn small", `${path}: ${why}`))),
+    o ? (findings.length ? findings.map(f => findingCard(p, f)) : card("", empty("No findings."))) : card("", empty("No review for the current commit yet.")),
+    o?.rejected.length > 0 && el("details", {}, el("summary", {className: "mute", textContent: `${o.rejected.length} rejected as false positive by the models (not posted)`}), o.rejected.map(f => findingCard(p, f, true))));
+}
+
+let findingFilter = {severity: "", status: "open", q: ""};
+function filteredFindings() {
+  const {severity, status, q} = findingFilter;
+  return allFindings().filter(({p, f}) => (!severity || f.severity === severity)
+    && (!status || (status === "open" ? p.state === "open" && !f.suppression : !!f.suppression))
+    && (!q || `${f.title} ${f.path} ${f.owasp} ${f.cwe} ${repoName(p.repo_id)}`.toLowerCase().includes(q.toLowerCase())))
+    .sort((a, b) => RANK[b.f.severity] - RANK[a.f.severity]);
+}
+const findingTable = list => table(["Severity", "Finding", "OWASP", "Repository / PR", "Verdict"], list.map(({p, f}) => row([
+  tag(f.severity, f.severity), div("", el("b", {textContent: f.title}), div("mono mute", `${f.path}:${f.line}`)), f.owasp,
+  div("", repoName(p.repo_id), div("mute small", `#${p.number} ${p.state}`)), f.suppression ? tag("Suppressed", "warn") : tag(VERDICT[f.verdict] || f.verdict)],
+  () => location.hash = prKey(p))), "No findings match.");
+function filters() {
+  const severity = select([["", "All severities"], ["critical", "Critical"], ["warning", "Warning"], ["suggestion", "Suggestion"]], findingFilter.severity);
+  const status = select([["open", "Open"], ["suppressed", "Suppressed"], ["", "All"]], findingFilter.status);
+  const q = input({placeholder: "Search…", value: findingFilter.q, style: "width:220px"});
+  severity.onchange = status.onchange = q.onchange = () => { findingFilter = {severity: severity.value, status: status.value, q: q.value}; render(); };
+  return [severity, status, q];
+}
+const findings = () => page("Findings", "All findings in all repositories", filters(), card("", findingTable(filteredFindings())));
+
+function csv() {
+  // A leading = + - @ would be run as a formula by spreadsheet programs.
+  const cell = v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replaceAll('"', '""')}"`; };
+  const lines = [["severity", "title", "owasp", "cwe", "repository", "pull_request", "pr_state", "file", "line", "verdict", "status", "description", "remediation"],
+    ...filteredFindings().map(({p, f}) => [f.severity, f.title, f.owasp, f.cwe, repoName(p.repo_id), p.number, p.state, f.path, f.line, f.verdict,
+      f.suppression ? "suppressed (" + f.suppression.reason + ")" : "open", f.description, f.remediation])];
+  const url = URL.createObjectURL(new Blob(["\ufeff" + lines.map(l => l.map(cell).join(",")).join("\r\n")], {type: "text/csv"}));
+  const a = el("a", {href: url, download: `helfreview-findings-${new Date().toISOString().slice(0, 10)}.csv`});
+  document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function reports() {
+  const list = filteredFindings();
+  return page("Reports", "Export findings for audits and management", [...filters(), btn("Export CSV", csv), btn("Export PDF", () => print(), "primary")],
+    div("note no-print", "PDF export opens the print dialog: choose “Save as PDF”. Both exports contain the findings selected by the filters."),
+    div("print-only mute", `HelfReview security report · generated ${when(Date.now())}`),
+    div("grid", kpi("Findings in this report", list.length), kpi("Critical", list.filter(x => x.f.severity === "critical").length, "critical"),
+      kpi("Warning", list.filter(x => x.f.severity === "warning").length, "warning"), kpi("Suggestion", list.filter(x => x.f.severity === "suggestion").length, "suggestion")),
+    bars("By OWASP category", count(list, x => x.f.owasp), "Nothing to report."), card("Findings", findingTable(list)));
+}
+
+function suppressions() {
+  return page("Suppressions", "Code that is no longer reported. It stays hidden when lines move and returns when the code changes.", [],
+    card("", table(["What", "Scope", "Reason", "By", "Expires", ""], data.suppressions.map(s => row([
+      div("", el("b", {textContent: s.title}), div("mono mute", `${repoName(s.repo_id)} · ${s.path}`), s.scope === "code" && s.snippet && el("pre", {textContent: s.snippet})),
+      s.scope === "file" ? "Category in file" : "This code", div("", tag(s.reason === "false_positive" ? "False positive" : "Accepted risk"), div("small mute", s.note)),
+      div("", s.actor, div("small mute", when(s.at))), s.expires ? when(s.expires) : "Never",
+      can("member") && btn("Remove", () => act(() => api("/api/suppressions/" + s.id, null, "DELETE"), "Suppression removed"), "small danger")])), "Nothing is suppressed.")));
+}
+
+function editRepo(r) {
+  const p = r?.policy || {auto_review: true, comment_min: "suggestion", block_on: null, block_existing: true, author_can_close: true, incremental: true, learn_from_fp: true, instructions: "", max_comments: 25,
+    ignore: "**/*.lock,**/*-lock.json,**/*-lock.yaml,**/go.sum,**/*.min.js,**/*.map,**/vendor/**,**/node_modules/**"};
+  const host = select(data.connected.map(h => [h, HOSTS[h]]), r?.host);
+  const name = input({placeholder: "owner/repository", value: r?.name || "", required: true});
+  host.disabled = name.disabled = !!r;
+  const levels = [["suggestion", "Suggestion"], ["warning", "Warning"], ["critical", "Critical"]];
+  const min = select(levels, p.comment_min), block = select([["", "Never (advisory)"], ...levels], p.block_on || "");
+  const ignore = input({value: p.ignore}), rules = el("textarea", {value: p.instructions, placeholder: "Optional guidance for the models"});
+  const auto = checkbox("Review new commits automatically", p.auto_review), inc = checkbox("Incremental review (only changed files)", p.incremental),
+    learn = checkbox("Learn from false positives", p.learn_from_fp), existing = checkbox("Also block on issues in existing code", p.block_existing),
+    author = checkbox("Pull request authors may suppress findings", p.author_can_close);
+  if (!data.connected.length) return toast("Connect a Git platform first (Integrations).");
+  dialog(r ? "Repository settings" : "Add repository", [field("Platform", host), field("Repository", name, "GitHub: owner/repo · GitLab: group/project · Bitbucket: workspace/repo"),
+    field("Post inline comments from", min), field("Block merge on", block, "Require the helfreview/security status in branch protection."),
+    field("Files the models skip", ignore), field("Team guidelines", rules), auto.node, inc.node, learn.node, existing.node, author.node], r ? "Save" : "Add repository",
+    () => api("/api/repos", {host: host.value, name: name.value, policy: {auto_review: auto.input.checked, comment_min: min.value, block_on: block.value || null,
+      block_existing: existing.input.checked, author_can_close: author.input.checked, incremental: inc.input.checked, learn_from_fp: learn.input.checked,
+      ignore: ignore.value, instructions: rules.value, max_comments: p.max_comments}}).then(() => { api("/api/sync", {}).then(load).catch(e => toast(e.message)); }));
+}
+const repositories = () => page("Repositories", "Pull requests of these repositories are reviewed", [can("admin") && btn("Add repository", () => editRepo(), "primary")],
+  card("", table(["Repository", "Platform", "Review", "Merge gate", ""], data.repos.map(r => row([el("b", {textContent: r.name}), HOSTS[r.host],
+    r.policy.auto_review ? tag("Automatic", "ok") : tag("Manual"), r.policy.block_on ? tag("Blocks on " + r.policy.block_on, r.policy.block_on) : tag("Advisory"),
+    can("admin") && div("acts", btn("Settings", () => editRepo(r), "small"), btn("Remove", () => confirm(`Remove ${r.name} and its review history?`) && act(() => api("/api/repos/" + r.id, null, "DELETE")), "small danger"))])), "No repositories yet.")));
+
+const PROVIDERS = [["openai", "OpenAI"], ["anthropic", "Anthropic"], ["gemini", "Google Gemini"], ["azure", "Azure OpenAI"], ["compatible", "OpenAI compatible (vLLM, Ollama, gateway…)"]];
+function editModel(m) {
+  const provider = select(PROVIDERS, m?.provider || "openai"), name = input({value: m?.name || "", required: true, placeholder: "e.g. Primary reviewer"});
+  const model = input({value: m?.model || "", required: true, placeholder: "Model ID as the provider names it"});
+  const url = input({value: m?.base_url || "", placeholder: "Leave empty for the provider's default"});
+  const key = secret(m?.has_key ? "Stored. Leave empty to keep it." : "API key");
+  provider.onchange = () => url.placeholder = {azure: "https://YOUR-RESOURCE.openai.azure.com (model ID = deployment name)", compatible: "https://host:port/v1"}[provider.value] || "Leave empty for the provider's default";
+  provider.onchange();
+  dialog(m ? "Edit model" : "Connect a model", [field("Provider", provider), field("Display name", name), field("Model ID", model), field("Endpoint URL", url), field("API key", key)], "Save",
+    () => api("/api/models", {id: m?.id, name: name.value, provider: provider.value, model: model.value, base_url: url.value, api_key: key.value}));
+}
+function models() {
+  const list = extra?.models || [];
+  return page("AI Models", `Connect 1 to ${extra?.max || 5} models with your own API keys. Every model reviews each pull request, then all of them vote.`,
+    [can("admin") && list.length < (extra?.max || 5) && btn("Connect model", () => editModel(), "primary")],
+    list.length === 1 && div("note", "With one model, it double-checks its own findings. A second model from another provider reduces false positives."),
+    card("", table(["Name", "Provider", "Model", "Endpoint", ""], list.map(m => row([el("b", {textContent: m.name}), PROVIDERS.find(p => p[0] === m.provider)?.[1], el("code", {textContent: m.model}),
+      el("span", {className: "mute", textContent: m.base_url || "default"}),
+      div("acts", btn("Test", async e => { e.target.disabled = true; toast("Testing…"); try { await api(`/api/models/${m.id}/test`, {}); toast(m.name + ": OK"); } catch (x) { toast(m.name + ": " + x.message); } e.target.disabled = false; }, "small"),
+        btn("Edit", () => editModel(m), "small"), btn("Remove", () => confirm(`Remove ${m.name}?`) && act(() => api("/api/models/" + m.id, null, "DELETE")), "small danger"))])), "No models connected.")));
+}
+
+const PLATFORM = {
+  github: {url: "GitHub Enterprise address (empty for github.com)", hint: "Fine-grained token: Contents and Pull requests read/write, Commit statuses read/write."},
+  gitlab: {url: "Self-managed GitLab address (empty for gitlab.com)", hint: "Project or group access token with the api scope, role Developer or higher."},
+  bitbucket: {url: "API address (empty for Bitbucket Cloud)", hint: "Repository read/write and pull request read/write. Comment commands also need repository admin. Cloud only."},
+};
+function connect(kind) {
+  const c = extra[kind], url = input({value: c.url, placeholder: PLATFORM[kind].url}), token = secret(c.connected ? "Stored. Leave empty to keep it." : "Access token");
+  const email = input({value: c.email, placeholder: "Only for Atlassian API tokens"});
+  dialog("Connect " + HOSTS[kind], [div("mute small", PLATFORM[kind].hint), field("Address", url), kind === "bitbucket" && field("Account email", email), field("Access token", token)], "Save",
+    () => api("/api/connections/" + kind, {url: url.value, email: email.value, token: token.value}));
+}
+function integrations() {
+  if (!extra) return [];
+  return page("Integrations", "Connect your Git platforms. Tokens are stored encrypted. No webhooks or public address are needed.", [],
+    div("grid two", Object.keys(HOSTS).map(k => card(HOSTS[k], div("acts", extra[k].connected ? tag("Connected", "ok") : tag("Not connected"), el("span", {className: "mute small", textContent: extra[k].url})),
+      el("p", {className: "mute small", textContent: PLATFORM[k].hint}),
+      div("acts", btn(extra[k].connected ? "Update" : "Connect", () => connect(k), extra[k].connected ? "" : "primary"),
+        extra[k].connected && btn("Disconnect", () => confirm(`Disconnect ${HOSTS[k]}?`) && act(() => api("/api/connections/" + k, null, "DELETE")), "danger"))))),
+    card("Commands on pull requests", el("pre", {textContent: "/fp ID reason              suppress as false positive\n/suppress ID [30d] reason  accept the risk, optionally for a limited time\n/reopen ID                 remove the suppression"}),
+      div("mute small", "Write them as a comment. They are picked up at the next sync and need write access to the repository.")));
+}
+
+function addUser() {
+  const name = input({required: true}), pass = secret("At least 12 characters"), role = select([["member", "Member"], ["viewer", "Viewer"], ["admin", "Admin"]]);
+  dialog("Add user", [field("Username", name), field("Password", pass), field("Role", role, "Viewers can read. Members can triage and fix. Admins configure everything.")], "Add user",
+    () => api("/api/users", {username: name.value, password: pass.value, role: role.value}));
+}
+function settings() {
+  if (!extra) return [];
+  const s = extra.settings, url = input({value: s.public_url}), poll = input({type: "number", min: 30, max: 3600, value: s.poll_seconds});
+  const notify = secret(s.notify_set ? "Stored. Leave empty to keep it, “-” to remove." : "Slack or Teams incoming webhook URL");
+  return page("Settings", "General settings, users and audit log", [],
+    card("General", field("Dashboard address (used in links on pull requests)", url), field("Check for new commits every (seconds)", poll), field("Notify on critical findings", notify),
+      el("div", {className: "acts", style: "margin-top:14px"}, btn("Save", () => act(() => api("/api/settings", {public_url: url.value, notify_url: notify.value, poll_seconds: Number(poll.value)}), "Saved"), "primary"))),
+    card("Users", div("acts", btn("Add user", addUser)), table(["Username", "Role", ""], extra.users.map(u => row([u.username, tag(u.role),
+      u.username !== data.me.username && btn("Delete", () => confirm(`Delete ${u.username}?`) && act(() => api("/api/users/" + u.id, null, "DELETE")), "small danger")])), "")),
+    card("Audit log", table(["When", "Who", "Action", "Detail"], extra.audit.map(a => row([el("span", {className: "nowrap", textContent: when(a.at)}), a.actor, el("span", {className: "nowrap", textContent: a.action}), el("span", {className: "mono mute", textContent: a.detail})])), "Empty.")));
+}
+
+/* ---------- shell ---------- */
+const NAV = [["Review", [["dashboard", "Dashboard"], ["pulls", "Pull requests"], ["findings", "Findings"], ["suppressions", "Suppressions"], ["reports", "Reports"]]],
+  ["Configure", [["repositories", "Repositories"], ["models", "AI Models", true], ["integrations", "Integrations", true], ["settings", "Settings", true]]]];
+const VIEWS = {dashboard, pulls, findings, suppressions, reports, repositories, models, integrations, settings};
+const route = () => location.hash.slice(1) || "dashboard";
+
+async function load() {
+  if (!token) return;
+  data = await api("/api/overview");
+  const r = route(), admin = data.me.role === "admin";
+  extra = null;
+  if (admin && r === "models") extra = await api("/api/models");
+  if (admin && r === "integrations") extra = await api("/api/connections");
+  if (admin && r === "settings") extra = {settings: await api("/api/settings"), users: await api("/api/users"), audit: await api("/api/audit")};
+  render();
+}
+
+function theme() {
+  const light = document.documentElement.dataset.theme !== "light";
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  try { localStorage.setItem("theme", light ? "light" : "dark"); } catch {}
+}
+
+function render() {
+  if (!data) return;
+  const r = route(), active = r.startsWith("pr-") ? "pulls" : r, scroll = scrollY;
+  const nav = NAV.map(([group, items]) => [div("group", group), items.filter(i => !i[2] || data.me.role === "admin").map(([id, label]) =>
+    el("a", {className: "nav" + (id === active ? " on" : ""), href: "#" + id}, label, id === "findings" && liveFindings().length > 0 && tag(liveFindings().length)))]);
+  const view = r.startsWith("pr-") ? prDetail(r) : (VIEWS[r] || dashboard)();
+  $("app").replaceChildren(div("shell", el("aside", {}, div("brand", logo(), "HelfReview"), nav,
+    div("foot", el("span", {textContent: `${data.me.username} · ${data.me.role}`}), div("acts", btn("Theme", theme, "small"),
+      btn("Sign out", async () => { await api("/api/logout", {}).catch(() => {}); token = ""; data = null; sessionStorage.removeItem("token"); start(); }, "small")))),
+    el("main", {}, view)));
+  scrollTo(0, scroll);
+}
+
+async function start() {
+  if (token) return load().catch(e => toast(e.message));
+  const {needs_setup} = await api("/api/state");
+  const user = input({required: true, autocomplete: "username"}), pass = input({type: "password", required: true, autocomplete: needs_setup ? "new-password" : "current-password"});
+  const error = div("bad small");
+  $("app").replaceChildren(div("auth", el("form", {className: "card", onsubmit: async e => { e.preventDefault(); error.textContent = "";
+      try {
+        const body = {username: user.value, password: pass.value};
+        if (needs_setup) await api("/api/setup", body);
+        const r = await api("/api/login", body); token = r.token; sessionStorage.setItem("token", token); await load();
+      } catch (x) { error.textContent = x.message; } }},
+    div("brand", logo(), "HelfReview"),
+    el("h2", {textContent: needs_setup ? "Create the administrator account" : "Sign in"}),
+    needs_setup && div("mute small", "This is shown once, on a new installation."),
+    field("Username", user), field("Password", pass, needs_setup && "At least 12 characters."), error,
+    el("button", {type: "submit", className: "primary", style: "width:100%;margin-top:16px", textContent: needs_setup ? "Create account" : "Sign in"}))));
+}
+
+document.head.append(el("link", {rel: "icon", href: LOGO}));
+try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark"; } catch {}
+addEventListener("hashchange", () => { toast(""); scrollTo(0, 0); load().catch(e => toast(e.message)); });
+// Keep review results fresh without disturbing someone who is typing or reading a dialog.
+setInterval(() => { if (token && data && !$("dlg").open && !document.activeElement?.matches("input,textarea,select") && !document.querySelector("details[open]")) load().catch(() => {}); }, 15000);
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+services:
+  helfreview:
+    build: .
+    image: ${HELFREVIEW_IMAGE:-helfreview:latest}
+    # Only reachable from this machine. To share it, put an HTTPS reverse proxy in front,
+    # or set BIND=0.0.0.0 on a trusted network.
+    ports: ["${BIND:-127.0.0.1}:${PORT:-8000}:8000"]
+    volumes: ["helfreview:/data"]
+    restart: unless-stopped
+
+volumes:
+  helfreview:
