@@ -61,16 +61,6 @@ merge on** for a repository and require that status in branch protection to gate
 - Code from pull requests is sent to the model providers you connect. Check their terms.
 - AI review can miss problems and can be wrong. It does not replace human review, tests or scanners.
 
-## Publishing a release
-
-```bash
-git init -b main && git add . && git commit -m "HelfReview 1.0.0"
-git remote add origin git@github.com:YOUR-NAME/helfreview.git
-git push -u origin main
-git tag v1.0.0 && git push origin v1.0.0   # builds and publishes ghcr.io/YOUR-NAME/helfreview
-```
-
-No license file is included: add the one you want before making the repository public.
 
 ## Development
 
